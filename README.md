@@ -20,6 +20,8 @@ collect before the finish.
 | Continue after Level 1 | Enter |
 | Return to the start screen | Escape |
 
+Touch-enabled devices also show on-screen controls while a level is active.
+
 Use the **SOUND** button to mute or unmute audio.
 
 ## Tests
