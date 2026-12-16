@@ -95,6 +95,17 @@ test("all statically referenced game elements exist in the HTML", () => {
   assert.deepEqual(missingIds, []);
 });
 
+test("reports unavailable browser audio without breaking the game", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+
+  const soundButton = game.elements.get("muteButton");
+  assert.equal(soundButton.disabled, true);
+  assert.equal(soundButton.textContent, "AUDIO UNAVAILABLE");
+  assert.equal(soundButton.attributes["aria-label"], "Audio unavailable");
+  assert.equal(game.elements.get("touchControls").hidden, false);
+});
+
 function createGame({ reducedMotion = false } = {}) {
   const elements = new Map();
   const documentListeners = new Map();
