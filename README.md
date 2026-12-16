@@ -24,6 +24,7 @@ collect before the finish.
 Touch-enabled devices also show on-screen controls while a level is active.
 
 Use the **SOUND** button to mute or unmute audio.
+Gameplay also pauses automatically when the browser window loses focus.
 
 ## Tests
 
