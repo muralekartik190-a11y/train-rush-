@@ -371,6 +371,19 @@ test("pause freezes the HUD and resume returns focus to gameplay", () => {
   assert.equal(game.elements.get("inputValue").textContent, "PAUSED");
   assert.equal(game.focusedElementId, "resumeGameButton");
   assert.equal(game.elements.get("touchControls").hidden, true);
+  const menu = game.elements.get("gameMenu");
+
+  menu.dispatch("keydown", {
+    key: "Tab",
+    shiftKey: true,
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "pauseReturnButton");
+  menu.dispatch("keydown", {
+    key: "Tab",
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "resumeGameButton");
 
   for (let frame = 0; frame < 20; frame++) {
     game.frame();
