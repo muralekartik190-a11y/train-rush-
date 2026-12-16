@@ -16,8 +16,10 @@
   const gameMenu = document.getElementById("gameMenu");
   const levelSelectionScreen = document.getElementById("levelSelectionScreen");
   const levelCompletionScreen = document.getElementById("levelCompletionScreen");
+  const pauseScreen = document.getElementById("pauseScreen");
   const levelSelectionToggle = document.getElementById("levelSelectionToggle");
   const restartLevelButton = document.getElementById("restartLevelButton");
+  const pauseGameButton = document.getElementById("pauseGameButton");
   const completionTitleEl = document.getElementById("completionTitle");
   const completionMessageEl = document.getElementById("completionMessage");
   const completionScoreEl = document.getElementById("completionScore");
@@ -25,6 +27,8 @@
   const level1Button = document.getElementById("level1Button");
   const level2Button = document.getElementById("level2Button");
   const continueLevel2Button = document.getElementById("continueLevel2Button");
+  const resumeGameButton = document.getElementById("resumeGameButton");
+  const pauseReturnButton = document.getElementById("pauseReturnButton");
   const completionSelectionButton = document.getElementById("completionSelectionButton");
   const targetHud = document.getElementById("targetHud");
   const target1StatusEl = document.getElementById("target1Status");
@@ -316,6 +320,7 @@
     KeyS: false,
     KeyA: false,
     KeyD: false,
+    KeyP: false,
     Space: false,
     KeyR: false,
     Enter: false,
@@ -332,11 +337,19 @@
     KeyS: false,
     KeyA: false,
     KeyD: false,
+    KeyP: false,
     Space: false,
     KeyR: false,
     Enter: false,
     Escape: false,
   };
+
+  function clearPressedKeys() {
+    for (const key of Object.keys(keys)) {
+      keys[key] = false;
+      tappedKeys[key] = false;
+    }
+  }
 
   function createLevel1Obstacles() {
     return [
@@ -477,12 +490,26 @@
     if (lower === "s") return "KeyS";
     if (lower === "a") return "KeyA";
     if (lower === "d") return "KeyD";
+    if (lower === "p") return "KeyP";
     if (lower === "r") return "KeyR";
 
     return null;
   }
 
   function handleKeyChange(event, isPressed) {
+    const trackedKey = resolveTrackedKey(event);
+    if (trackedKey === "KeyP") {
+      if (isPressed && !event.repeat) {
+        if (state.screen === "playing") {
+          pauseCurrentGame();
+        } else if (state.screen === "paused") {
+          resumeCurrentGame();
+        }
+      }
+      event.preventDefault();
+      return;
+    }
+
     if (event.target instanceof Element && event.target.closest("button")) {
       if (isPressed) {
         activateAudio();
@@ -490,7 +517,6 @@
       return;
     }
 
-    const trackedKey = resolveTrackedKey(event);
     if (!trackedKey) {
       return;
     }
@@ -525,10 +551,7 @@
   document.addEventListener("pointerdown", activateAudio);
   muteButton.addEventListener("click", toggleMute);
   window.addEventListener("blur", () => {
-    for (const key of Object.keys(keys)) {
-      keys[key] = false;
-      tappedKeys[key] = false;
-    }
+    clearPressedKeys();
   });
 
   const touchControls = [
@@ -696,10 +719,7 @@
     state.player.landingDust.length = 0;
     state.player.runCycle = 0;
 
-    for (const key of Object.keys(keys)) {
-      keys[key] = false;
-      tappedKeys[key] = false;
-    }
+    clearPressedKeys();
 
     state.screen = "playing";
     announceGameEvent(`Level ${state.currentLevel} started.`);
@@ -728,6 +748,36 @@
     updateGameScreens();
   }
 
+  function pauseCurrentGame() {
+    if (state.screen !== "playing") {
+      return;
+    }
+
+    state.screen = "paused";
+    clearPressedKeys();
+    state.player.jumpKeyHeld = false;
+    state.player.jumpBufferTimer = 0;
+    state.player.coyoteTimer = 0;
+    state.player.coyoteOnCarriage = false;
+    stopAmbience();
+    announceGameEvent("Game paused.");
+    updateHUD();
+    updateGameScreens();
+  }
+
+  function resumeCurrentGame() {
+    if (state.screen !== "paused") {
+      return;
+    }
+
+    clearPressedKeys();
+    state.screen = "playing";
+    announceGameEvent("Game resumed.");
+    activateAudio();
+    updateHUD();
+    updateGameScreens();
+  }
+
   function updateGameScreens() {
     const isStart = state.screen === "start";
     const isResult = state.screen === "levelComplete" ||
@@ -735,12 +785,15 @@
       state.screen === "lose";
     const isLevelComplete = state.screen === "levelComplete";
     const isWin = state.screen === "win";
+    const isPaused = state.screen === "paused";
 
-    gameMenu.hidden = !isStart && !isResult;
+    gameMenu.hidden = !isStart && !isResult && !isPaused;
     levelSelectionScreen.hidden = !isStart;
     levelCompletionScreen.hidden = !isResult;
+    pauseScreen.hidden = !isPaused;
     levelSelectionToggle.hidden = state.screen !== "playing";
     restartLevelButton.hidden = state.screen !== "playing";
+    pauseGameButton.hidden = state.screen !== "playing";
     touchControlsEl.hidden = state.screen !== "playing";
 
     if (isResult) {
@@ -769,6 +822,8 @@
       level1Button.focus();
     } else if (isResult) {
       (isLevelComplete ? continueLevel2Button : replayCompletedLevelButton).focus();
+    } else if (isPaused) {
+      resumeGameButton.focus();
     } else {
       focusCanvas();
     }
@@ -781,8 +836,10 @@
 
     const dialogButtons = state.screen === "start"
       ? [level1Button, level2Button]
-      : [continueLevel2Button, replayCompletedLevelButton, completionSelectionButton]
-        .filter((button) => !button.hidden);
+      : state.screen === "paused"
+        ? [resumeGameButton, pauseReturnButton]
+        : [continueLevel2Button, replayCompletedLevelButton, completionSelectionButton]
+          .filter((button) => !button.hidden);
     const firstButton = dialogButtons[0];
     const lastButton = dialogButtons[dialogButtons.length - 1];
 
@@ -833,6 +890,9 @@
       showStartScreen();
     }
   });
+  pauseGameButton.addEventListener("click", pauseCurrentGame);
+  resumeGameButton.addEventListener("click", resumeCurrentGame);
+  pauseReturnButton.addEventListener("click", showStartScreen);
   restartLevelButton.addEventListener("click", () => {
     if (state.screen === "playing") {
       resetLevel(state.currentLevel);
@@ -971,6 +1031,11 @@
   // Update Logic
   // ---------------------------------------------------------------------------
   function update(dt) {
+    if (state.screen === "paused") {
+      updateHUD();
+      return;
+    }
+
     if (state.level.introTimer > 0) {
       state.level.introTimer = Math.max(0, state.level.introTimer - dt);
     }
@@ -1513,6 +1578,12 @@
     if (inputEl) {
       if (state.screen === "start") {
         inputEl.textContent = "SELECT A LEVEL";
+        state.lastDisplayedInput = inputEl.textContent;
+        return;
+      }
+
+      if (state.screen === "paused") {
+        inputEl.textContent = "PAUSED";
         state.lastDisplayedInput = inputEl.textContent;
         return;
       }

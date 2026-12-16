@@ -17,6 +17,7 @@ collect before the finish.
 | Shift lanes | W/S or Down arrow |
 | Jump | Space or Up arrow |
 | Restart the current level | R |
+| Pause or resume | P |
 | Continue after Level 1 | Enter |
 | Return to the start screen | Escape |
 

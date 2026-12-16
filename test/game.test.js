@@ -354,6 +354,35 @@ test("Escape returns to the level menu and restores its focus", () => {
   assert.equal(game.focusedElementId, "level1Button");
 });
 
+test("pause freezes the HUD and resume returns focus to gameplay", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    game.frame();
+  }
+  const pausedScore = game.elements.get("scoreValue").textContent;
+  const pausedTimer = game.elements.get("timerValue").textContent;
+
+  game.key("keydown", "KeyP", "p");
+  assert.equal(game.elements.get("pauseScreen").hidden, false);
+  assert.equal(game.elements.get("inputValue").textContent, "PAUSED");
+  assert.equal(game.focusedElementId, "resumeGameButton");
+  assert.equal(game.elements.get("touchControls").hidden, true);
+
+  for (let frame = 0; frame < 20; frame++) {
+    game.frame();
+  }
+  assert.equal(game.elements.get("scoreValue").textContent, pausedScore);
+  assert.equal(game.elements.get("timerValue").textContent, pausedTimer);
+
+  game.key("keyup", "KeyP", "p");
+  game.key("keydown", "KeyP", "p");
+  assert.equal(game.elements.get("pauseScreen").hidden, true);
+  assert.equal(game.elements.get("pauseGameButton").hidden, false);
+  assert.equal(game.focusedElementId, "gameCanvas");
+  assert.equal(game.elements.get("gameAnnouncement").textContent, "Game resumed.");
+});
+
 test("touch movement controls stay active only while pressed", () => {
   const game = createGame();
   assert.equal(game.elements.get("touchControls").hidden, true);

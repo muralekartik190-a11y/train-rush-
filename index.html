@@ -84,7 +84,16 @@
             <button id="completionSelectionButton" type="button">RETURN TO START SCREEN</button>
           </div>
         </section>
+        <section id="pauseScreen" class="game-menu-panel" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" aria-describedby="pauseDescription" hidden>
+          <h2 id="pauseTitle">GAME PAUSED</h2>
+          <p id="pauseDescription">The timer and train have stopped. Resume when you are ready.</p>
+          <div class="game-menu-actions">
+            <button id="resumeGameButton" type="button">RESUME</button>
+            <button id="pauseReturnButton" type="button">RETURN TO START</button>
+          </div>
+        </section>
       </div>
+      <button id="pauseGameButton" class="pause-game-button" type="button" hidden>PAUSE</button>
       <button id="restartLevelButton" class="restart-level-button" type="button" hidden>RESTART LEVEL</button>
       <button id="levelSelectionToggle" class="level-selection-toggle" type="button" hidden>RETURN TO START</button>
     </section>
@@ -102,6 +111,7 @@
       <span><kbd>W</kbd> <kbd>S</kbd> / <kbd>&darr;</kbd> Shift Lane</span>
       <span><kbd>Space</kbd> / <kbd>&uarr;</kbd> Jump</span>
       <span><kbd>R</kbd> Restart Current Level</span>
+      <span><kbd>P</kbd> Pause / Resume</span>
     </footer>
     <p id="gameAnnouncement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
   </main>

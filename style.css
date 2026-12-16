@@ -277,7 +277,8 @@ body {
 .game-menu[hidden],
 .game-menu-panel[hidden],
 .level-selection-toggle[hidden],
-.restart-level-button[hidden] {
+.restart-level-button[hidden],
+.pause-game-button[hidden] {
   display: none;
 }
 
@@ -352,7 +353,8 @@ body {
 
 .game-menu-actions button,
 .level-selection-toggle,
-.restart-level-button {
+.restart-level-button,
+.pause-game-button {
   padding: 0.75rem 1.2rem;
   color: #101820;
   font: inherit;
@@ -368,7 +370,8 @@ body {
 
 .game-menu-actions button:hover,
 .level-selection-toggle:hover,
-.restart-level-button:hover {
+.restart-level-button:hover,
+.pause-game-button:hover {
   filter: brightness(1.12);
   transform: translateY(-2px);
   box-shadow: 0 7px 16px rgba(0, 0, 0, 0.34);
@@ -376,13 +379,15 @@ body {
 
 .game-menu-actions button:active,
 .level-selection-toggle:active,
-.restart-level-button:active {
+.restart-level-button:active,
+.pause-game-button:active {
   transform: translateY(1px) scale(0.98);
 }
 
 .game-menu-actions button:focus-visible,
 .level-selection-toggle:focus-visible,
-.restart-level-button:focus-visible {
+.restart-level-button:focus-visible,
+.pause-game-button:focus-visible {
   outline: 3px solid #f8fafc;
   outline-offset: 3px;
 }
@@ -395,6 +400,15 @@ body {
   position: absolute;
   top: 0.9rem;
   right: 0.9rem;
+  z-index: 1;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.pause-game-button {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
   z-index: 1;
   padding: 0.55rem 0.85rem;
   font-size: 0.8rem;
