@@ -519,7 +519,7 @@ kbd {
   }
 }
 
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
   .touch-controls {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -527,7 +527,7 @@ kbd {
   }
 }
 
-@media (max-width: 680px) and (pointer: coarse) {
+@media (max-width: 680px) and (any-pointer: coarse) {
   .touch-controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
