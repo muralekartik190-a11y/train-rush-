@@ -395,3 +395,44 @@ test("buffers a jump pressed just before landing", () => {
     "buffered input should launch the runner after landing"
   );
 });
+
+test("allows a brief jump grace period after leaving a carriage", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.key("keydown", "Space", " ");
+  game.frame();
+  game.key("keyup", "Space", " ");
+  game.frame();
+
+  let playerY = canvasTranslations[canvasTranslations.length - 1][1];
+  let previousY = playerY;
+  let stableRoofFrames = 0;
+  for (let frame = 0; frame < 30 && stableRoofFrames < 2; frame++) {
+    game.frame();
+    playerY = canvasTranslations[canvasTranslations.length - 1][1];
+    stableRoofFrames = playerY < 300 && Math.abs(playerY - previousY) < 2.5
+      ? stableRoofFrames + 1
+      : 0;
+    previousY = playerY;
+  }
+  assert.ok(stableRoofFrames >= 2, "runner should land on the carriage roof");
+
+  game.key("keydown", "ArrowRight");
+  let steppedOff = false;
+  for (let frame = 0; frame < 80 && !steppedOff; frame++) {
+    previousY = canvasTranslations[canvasTranslations.length - 1][1];
+    game.frame();
+    playerY = canvasTranslations[canvasTranslations.length - 1][1];
+    steppedOff = playerY < 300 && playerY - previousY > 3;
+  }
+  assert.equal(steppedOff, true, "runner should step off the carriage");
+
+  game.key("keyup", "ArrowRight");
+  game.key("keydown", "Space", " ");
+  game.frame();
+  assert.ok(
+    canvasTranslations[canvasTranslations.length - 1][1] < playerY - 15,
+    "jump grace period should launch the runner back up"
+  );
+});

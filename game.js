@@ -78,6 +78,7 @@
     gravity: 1950,
     jumpVelocity: -910,
     roofJumpVelocity: -760,
+    coyoteTime: 0.1,
     playerSpeedX: 320,
     playerSpeedY: 200,
     playerAccel: 2600,
@@ -626,6 +627,8 @@
       onCarriageIndex: null,
       jumpKeyHeld: false,
       jumpBufferTimer: 0,
+      coyoteTimer: 0,
+      coyoteOnCarriage: false,
       landingTimer: 0,
       landingDust: [],
       runCycle: 0,
@@ -687,6 +690,8 @@
     state.player.onCarriageIndex = null;
     state.player.jumpKeyHeld = false;
     state.player.jumpBufferTimer = 0;
+    state.player.coyoteTimer = 0;
+    state.player.coyoteOnCarriage = false;
     state.player.landingTimer = 0;
     state.player.landingDust.length = 0;
     state.player.runCycle = 0;
@@ -1208,6 +1213,15 @@
     player.jumpBufferTimer = jumpJustPressed
       ? CONFIG.jumpBufferDuration
       : Math.max(0, player.jumpBufferTimer - dt);
+    if (player.isGrounded) {
+      player.coyoteTimer = CONFIG.coyoteTime;
+      player.coyoteOnCarriage = player.onCarriageIndex !== null;
+    } else {
+      player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+      if (player.coyoteTimer === 0) {
+        player.coyoteOnCarriage = false;
+      }
+    }
 
     let inputX = 0;
     let inputY = 0;
@@ -1285,12 +1299,14 @@
     }
 
     // Start jump only when grounded (on railway or carriage roof)
-    if (player.jumpBufferTimer > 0 && player.isGrounded) {
-      const onRoof = player.onCarriageIndex !== null;
+    if (player.jumpBufferTimer > 0 && (player.isGrounded || player.coyoteTimer > 0)) {
+      const onRoof = player.onCarriageIndex !== null || player.coyoteOnCarriage;
       player.velocityY = onRoof ? CONFIG.roofJumpVelocity : CONFIG.jumpVelocity;
       player.isGrounded = false;
       player.onCarriageIndex = null;
       player.jumpBufferTimer = 0;
+      player.coyoteTimer = 0;
+      player.coyoteOnCarriage = false;
       player.landingTimer = 0;
       playSound("jump");
     }
