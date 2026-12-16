@@ -32,6 +32,7 @@
   const targetMessageEl = document.getElementById("targetMessage");
   const difficultyEl = document.getElementById("difficultyValue");
   const replayCompletedLevelButton = document.getElementById("replayCompletedLevelButton");
+  const touchControlsEl = document.getElementById("touchControls");
 
   if (!canvas || !ctx) {
     console.error("TRAIN CHASE: Unable to initialize #gameCanvas 2D context.");
@@ -520,6 +521,36 @@
     }
   });
 
+  const touchControls = [
+    ["touchMoveLeftButton", "ArrowLeft"],
+    ["touchMoveRightButton", "ArrowRight"],
+    ["touchLaneUpButton", "KeyW"],
+    ["touchLaneDownButton", "ArrowDown"],
+    ["touchJumpButton", "Space"],
+  ];
+  for (const [buttonId, key] of touchControls) {
+    const button = document.getElementById(buttonId);
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      activateAudio();
+      keys[key] = true;
+      tappedKeys[key] = true;
+      button.setPointerCapture(event.pointerId);
+    });
+
+    const releaseKey = () => {
+      keys[key] = false;
+    };
+    button.addEventListener("pointerup", releaseKey);
+    button.addEventListener("pointercancel", releaseKey);
+    button.addEventListener("lostpointercapture", releaseKey);
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0) {
+        tappedKeys[key] = true;
+      }
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // Game State
   // ---------------------------------------------------------------------------
@@ -693,6 +724,7 @@
     levelCompletionScreen.hidden = !isResult;
     levelSelectionToggle.hidden = state.screen !== "playing";
     restartLevelButton.hidden = state.screen !== "playing";
+    touchControlsEl.hidden = state.screen !== "playing";
 
     if (isResult) {
       completionTitleEl.textContent = isLevelComplete

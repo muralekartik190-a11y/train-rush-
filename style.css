@@ -443,6 +443,30 @@ body {
   gap: 0.35rem;
 }
 
+.touch-controls {
+  display: none;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-controls button {
+  min-height: 48px;
+  padding: 0.55rem 0.75rem;
+  color: var(--text-main);
+  font: 800 0.75rem "Cascadia Mono", "Consolas", monospace;
+  background: #1e293b;
+  border: 1px solid var(--steel-highlight);
+  border-radius: 7px;
+  touch-action: none;
+}
+
+.touch-controls button:focus-visible {
+  outline: 3px solid #f8fafc;
+  outline-offset: 2px;
+}
+
 kbd {
   display: inline-block;
   padding: 0.14rem 0.45rem;
@@ -480,6 +504,20 @@ kbd {
 
   .target-message {
     grid-column: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .touch-controls {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 680px) and (pointer: coarse) {
+  .touch-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

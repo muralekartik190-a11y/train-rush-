@@ -55,6 +55,8 @@ class FakeElement {
     this.onFocus(this);
   }
 
+  setPointerCapture() {}
+
   getContext() {
     return context;
   }
@@ -161,6 +163,7 @@ test("starts each level with its own HUD and target state", () => {
   game.elements.get("level1Button").dispatch("click");
   assert.equal(game.elements.get("gameMenu").hidden, true);
   assert.equal(game.focusedElementId, "gameCanvas");
+  assert.equal(game.elements.get("touchControls").hidden, false);
   assert.equal(game.elements.get("timerValue").textContent, "00:45");
 
   game.elements.get("levelSelectionToggle").dispatch("click");
@@ -251,4 +254,22 @@ test("keeps keyboard focus inside the visible menu dialog", () => {
     preventDefault() {},
   });
   assert.equal(game.focusedElementId, "replayCompletedLevelButton");
+});
+
+test("touch movement controls stay active only while pressed", () => {
+  const game = createGame();
+  assert.equal(game.elements.get("touchControls").hidden, true);
+  game.elements.get("level1Button").dispatch("click");
+  const moveRight = game.elements.get("touchMoveRightButton");
+
+  moveRight.dispatch("pointerdown", {
+    pointerId: 1,
+    preventDefault() {},
+  });
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "RIGHT");
+
+  moveRight.dispatch("pointerup");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
 });
