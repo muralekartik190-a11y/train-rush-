@@ -547,6 +547,30 @@ kbd {
   }
 }
 
+@media (max-width: 380px) {
+  .pause-game-button,
+  .restart-level-button,
+  .level-selection-toggle {
+    top: 0.5rem;
+    min-height: 40px;
+    padding: 0.35rem 0.3rem;
+    font-size: 0.55rem;
+    letter-spacing: 0;
+  }
+
+  .pause-game-button {
+    left: 0.35rem;
+  }
+
+  .restart-level-button {
+    right: 7rem;
+  }
+
+  .level-selection-toggle {
+    right: 0.35rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
