@@ -11,6 +11,7 @@ const referencedElementIds = Array.from(
   gameSource.matchAll(/document\.getElementById\("([^"]+)"\)/g),
   (match) => match[1]
 );
+const canvasRotations = [];
 
 class FakeElement {
   constructor(id, onFocus) {
@@ -66,6 +67,9 @@ const context = new Proxy(
   {},
   {
     get(target, property) {
+      if (property === "rotate") {
+        return (angle) => canvasRotations.push(angle);
+      }
       if (property === "createLinearGradient" || property === "createRadialGradient") {
         return () => ({ addColorStop() {} });
       }
@@ -87,7 +91,7 @@ test("all statically referenced game elements exist in the HTML", () => {
   assert.deepEqual(missingIds, []);
 });
 
-function createGame() {
+function createGame({ reducedMotion = false } = {}) {
   const elements = new Map();
   const documentListeners = new Map();
   const windowListeners = new Map();
@@ -117,6 +121,9 @@ function createGame() {
   const window = {
     AudioContext: undefined,
     webkitAudioContext: undefined,
+    matchMedia() {
+      return { matches: reducedMotion };
+    },
     addEventListener(type, listener) {
       windowListeners.set(type, listener);
     },
@@ -272,4 +279,26 @@ test("touch movement controls stay active only while pressed", () => {
   moveRight.dispatch("pointerup");
   game.frame();
   assert.equal(game.elements.get("inputValue").textContent, "READY");
+});
+
+test("reduced-motion preference freezes decorative train rotation", () => {
+  const game = createGame({ reducedMotion: true });
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  canvasRotations.length = 0;
+  game.frame();
+
+  assert.equal(canvasRotations.some((angle) => angle > 0.07), false);
+  for (let frame = 0; frame < 20; frame++) {
+    game.frame();
+  }
+  assert.notEqual(game.elements.get("scoreValue").textContent, "0000");
+
+  const standardMotionGame = createGame();
+  standardMotionGame.elements.get("level1Button").dispatch("click");
+  standardMotionGame.frame();
+  canvasRotations.length = 0;
+  standardMotionGame.frame();
+
+  assert.equal(canvasRotations.some((angle) => angle > 0.07), true);
 });

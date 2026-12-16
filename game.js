@@ -41,6 +41,9 @@
 
   canvas.width = 1000;
   canvas.height = 600;
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function focusCanvas() {
     try {
@@ -1051,6 +1054,10 @@
   }
 
   function updateClouds(dt) {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     for (const cloud of state.clouds) {
       cloud.x -= cloud.speed * dt;
       if (cloud.x + cloud.width < -20) {
@@ -1063,9 +1070,11 @@
     const train = state.train;
     const prevBaseX = train.baseX;
 
-    train.wheelAngle += dt * 9.5;
-    train.bobPhase += dt * 11;
-    train.driftPhase += dt * 0.75;
+    if (!prefersReducedMotion) {
+      train.wheelAngle += dt * 9.5;
+      train.bobPhase += dt * 11;
+      train.driftPhase += dt * 0.75;
+    }
 
     if (state.screen === "playing") {
       train.worldX += worldSpeed * dt;
@@ -1076,21 +1085,25 @@
     train.deltaX = train.baseX - prevBaseX;
 
     // Spawn chimney smoke puffs aligned with locomotive stack
-    train.smokeTimer += dt;
-    if (train.smokeTimer >= 0.14) {
-      train.smokeTimer = 0;
-      const locoX = getLocomotiveX();
-      train.smokeParticles.push({
-        x: locoX + 124,
-        y: train.y - 24 + Math.sin(train.bobPhase) * 1.4,
-        radius: 8,
-        alpha: 0.65,
-        vx: -135 - Math.random() * 40,
-        vy: -38 - Math.random() * 20,
-      });
-    }
+    if (prefersReducedMotion) {
+      train.smokeParticles.length = 0;
+    } else {
+      train.smokeTimer += dt;
+      if (train.smokeTimer >= 0.14) {
+        train.smokeTimer = 0;
+        const locoX = getLocomotiveX();
+        train.smokeParticles.push({
+          x: locoX + 124,
+          y: train.y - 24 + Math.sin(train.bobPhase) * 1.4,
+          radius: 8,
+          alpha: 0.65,
+          vx: -135 - Math.random() * 40,
+          vy: -38 - Math.random() * 20,
+        });
+      }
 
-    updateTrainSmoke(dt);
+      updateTrainSmoke(dt);
+    }
   }
 
   function updateTrainSmoke(dt) {
@@ -1297,10 +1310,12 @@
     // Update subtle landing dust particles
     updateLandingDust(dt);
 
-    if (player.isGrounded) {
+    if (player.isGrounded && !prefersReducedMotion) {
       const speedRatio = player.vx / CONFIG.playerSpeedX;
       const cycleSpeed = 12 + speedRatio * 3.5;
       player.runCycle += dt * cycleSpeed;
+    } else if (prefersReducedMotion) {
+      player.runCycle = 0;
     }
 
     for (const key of Object.keys(tappedKeys)) {
@@ -1310,6 +1325,11 @@
 
   function updateLandingDust(dt) {
     const dust = state.player.landingDust;
+    if (prefersReducedMotion) {
+      dust.length = 0;
+      return;
+    }
+
     for (let i = dust.length - 1; i >= 0; i--) {
       const d = dust[i];
       d.x += d.vx * dt;
@@ -1323,6 +1343,10 @@
   }
 
   function spawnLandingDust(x, y) {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const offsets = [-12, -4, 5, 13];
     for (const offset of offsets) {
       state.player.landingDust.push({
@@ -1337,6 +1361,10 @@
   }
 
   function spawnEffectBurst(x, y, color, count) {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
       const speed = 55 + Math.random() * 105;
@@ -1355,6 +1383,11 @@
   }
 
   function updateVisualEffects(dt) {
+    if (prefersReducedMotion) {
+      state.effects.length = 0;
+      return;
+    }
+
     for (let i = state.effects.length - 1; i >= 0; i--) {
       const effect = state.effects[i];
       effect.life -= dt;
@@ -1590,7 +1623,9 @@
       }
 
       const centerY = target.laneY - 42;
-      const pulse = 0.88 + Math.sin(state.elapsedSeconds * 4 + target.id) * 0.12;
+      const pulse = prefersReducedMotion
+        ? 1
+        : 0.88 + Math.sin(state.elapsedSeconds * 4 + target.id) * 0.12;
       const color = target.collected ? "#22c55e" : "#facc15";
 
       ctx.save();
@@ -2665,14 +2700,14 @@
     const platforms = getCarriagePlatforms();
     const footY = p.y;
     const landingSquash =
-      p.isGrounded && p.landingTimer > 0
+      !prefersReducedMotion && p.isGrounded && p.landingTimer > 0
         ? Math.sin((p.landingTimer / 0.12) * Math.PI) * 4
         : 0;
     const celebrating = state.screen === "win" && state.celebrationTime < 2.4;
-    const strideBounce = p.isGrounded
+    const strideBounce = !prefersReducedMotion && p.isGrounded
       ? Math.abs(Math.sin(p.runCycle)) * 3 - landingSquash
       : 0;
-    const celebrationBounce = celebrating
+    const celebrationBounce = !prefersReducedMotion && celebrating
       ? Math.max(0, Math.sin(state.celebrationTime * 8)) * 8
       : 0;
 
@@ -2714,9 +2749,11 @@
     ctx.rotate(lean);
 
     // Trailing bright amber scarf reacts to running or vertical jump velocity
-    const scarfWave = p.isGrounded
-      ? Math.sin(p.runCycle * 1.4) * 5
-      : Math.max(-10, Math.min(12, -p.velocityY * 0.018));
+    const scarfWave = prefersReducedMotion
+      ? 0
+      : p.isGrounded
+        ? Math.sin(p.runCycle * 1.4) * 5
+        : Math.max(-10, Math.min(12, -p.velocityY * 0.018));
     ctx.strokeStyle = "#f59e0b";
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
@@ -2844,7 +2881,7 @@
 
   function drawJumpLimbsBack(velocityY) {
     const rising = velocityY < 0;
-    const kick = Math.sin(state.elapsedSeconds * 10) * 3;
+    const kick = prefersReducedMotion ? 0 : Math.sin(state.elapsedSeconds * 10) * 3;
     // Back leg trails behind during ascent, tucks slightly for landing
     const kneeX = rising ? -10 - kick : -5 + kick;
     const kneeY = rising ? -14 : -13;
@@ -2862,7 +2899,9 @@
 
   function drawJumpLimbsFront(velocityY) {
     const rising = velocityY < 0;
-    const kick = Math.sin(state.elapsedSeconds * 10 + Math.PI) * 3;
+    const kick = prefersReducedMotion
+      ? 0
+      : Math.sin(state.elapsedSeconds * 10 + Math.PI) * 3;
     // Front knee tucks high while rising, extends downward to meet ground when falling
     const kneeX = rising ? 12 + kick : 9 - kick;
     const kneeY = rising ? -19 : -14;
