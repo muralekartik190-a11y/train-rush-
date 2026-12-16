@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const gameSource = fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8");
 
 class FakeElement {
-  constructor(id) {
+  constructor(id, onFocus) {
     this.id = id;
     this.hidden = false;
     this.disabled = false;
@@ -16,6 +16,7 @@ class FakeElement {
     this.attributes = {};
     this.listeners = new Map();
     this.classes = new Set();
+    this.onFocus = onFocus;
     this.classList = {
       toggle: (name, force) => {
         if (force) this.classes.add(name);
@@ -44,7 +45,9 @@ class FakeElement {
     this.attributes[name] = value;
   }
 
-  focus() {}
+  focus() {
+    this.onFocus(this);
+  }
 
   getContext() {
     return context;
@@ -76,11 +79,14 @@ function createGame() {
   const windowListeners = new Map();
   let scheduledFrame;
   let timestamp = 0;
+  let focusedElementId;
 
   const document = {
     getElementById(id) {
       if (!elements.has(id)) {
-        const element = new FakeElement(id);
+        const element = new FakeElement(id, (focusedElement) => {
+          focusedElementId = focusedElement.id;
+        });
         element.isButton = id.toLowerCase().includes("button");
         elements.set(id, element);
       }
@@ -90,6 +96,11 @@ function createGame() {
       documentListeners.set(type, listener);
     },
   };
+  Object.defineProperty(document, "activeElement", {
+    get() {
+      return elements.get(focusedElementId);
+    },
+  });
   const window = {
     AudioContext: undefined,
     webkitAudioContext: undefined,
@@ -111,6 +122,9 @@ function createGame() {
 
   return {
     elements,
+    get focusedElementId() {
+      return focusedElementId;
+    },
     frame() {
       const callback = scheduledFrame;
       assert.equal(typeof callback, "function", "game loop should schedule the next frame");
@@ -132,8 +146,10 @@ function createGame() {
 
 test("starts each level with its own HUD and target state", () => {
   const game = createGame();
+  assert.equal(game.focusedElementId, "level1Button");
   game.elements.get("level1Button").dispatch("click");
   assert.equal(game.elements.get("gameMenu").hidden, true);
+  assert.equal(game.focusedElementId, "gameCanvas");
   assert.equal(game.elements.get("timerValue").textContent, "00:45");
 
   game.elements.get("levelSelectionToggle").dispatch("click");
@@ -175,4 +191,53 @@ test("restarting restores the selected level's initial timer and score", () => {
   assert.equal(game.elements.get("timerValue").textContent, "01:15");
   assert.equal(game.elements.get("scoreValue").textContent, "0000");
   assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
+});
+
+test("moves focus into the result dialog after a collision", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 50; frame++) {
+    game.frame();
+  }
+
+  assert.equal(game.elements.get("completionTitle").textContent, "GAME OVER");
+  assert.equal(game.focusedElementId, "replayCompletedLevelButton");
+
+  game.elements.get("completionSelectionButton").dispatch("click");
+  assert.equal(game.focusedElementId, "level1Button");
+});
+
+test("keeps keyboard focus inside the visible menu dialog", () => {
+  const game = createGame();
+  const menu = game.elements.get("gameMenu");
+
+  menu.dispatch("keydown", {
+    key: "Tab",
+    shiftKey: true,
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "level2Button");
+
+  menu.dispatch("keydown", {
+    key: "Tab",
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "level1Button");
+
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 50; frame++) {
+    game.frame();
+  }
+  menu.dispatch("keydown", {
+    key: "Tab",
+    shiftKey: true,
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "completionSelectionButton");
+
+  menu.dispatch("keydown", {
+    key: "Tab",
+    preventDefault() {},
+  });
+  assert.equal(game.focusedElementId, "replayCompletedLevelButton");
 });

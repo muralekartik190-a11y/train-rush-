@@ -57,7 +57,7 @@
         Your browser does not support the HTML5 Canvas element.
       </canvas>
       <div id="gameMenu" class="game-menu">
-        <section id="levelSelectionScreen" class="game-menu-panel" role="dialog" aria-labelledby="levelSelectionTitle">
+        <section id="levelSelectionScreen" class="game-menu-panel" role="dialog" aria-modal="true" aria-labelledby="levelSelectionTitle">
           <h2 id="levelSelectionTitle">CHOOSE YOUR LEVEL</h2>
           <p>Select a railway challenge to begin.</p>
           <div class="game-menu-actions">
@@ -65,7 +65,7 @@
             <button id="level2Button" type="button" class="game-menu-button--level2">LEVEL 2</button>
           </div>
         </section>
-        <section id="levelCompletionScreen" class="game-menu-panel" role="dialog" aria-labelledby="completionTitle" hidden>
+        <section id="levelCompletionScreen" class="game-menu-panel" role="dialog" aria-modal="true" aria-labelledby="completionTitle" hidden>
           <h2 id="completionTitle">LEVEL COMPLETE!</h2>
           <p id="completionMessage"></p>
           <div class="completion-stats" aria-label="Final results">

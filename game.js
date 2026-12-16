@@ -22,6 +22,8 @@
   const completionMessageEl = document.getElementById("completionMessage");
   const completionScoreEl = document.getElementById("completionScore");
   const completionTimeEl = document.getElementById("completionTime");
+  const level1Button = document.getElementById("level1Button");
+  const level2Button = document.getElementById("level2Button");
   const continueLevel2Button = document.getElementById("continueLevel2Button");
   const completionSelectionButton = document.getElementById("completionSelectionButton");
   const targetHud = document.getElementById("targetHud");
@@ -713,14 +715,43 @@
         : `RETRY LEVEL ${state.currentLevel}`;
       completionSelectionButton.textContent = "RETURN TO START";
     }
+
+    if (isStart) {
+      level1Button.focus();
+    } else if (isResult) {
+      (isLevelComplete ? continueLevel2Button : replayCompletedLevelButton).focus();
+    } else {
+      focusCanvas();
+    }
   }
 
-  document.getElementById("level1Button").addEventListener("click", () => {
+  gameMenu.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || gameMenu.hidden) {
+      return;
+    }
+
+    const dialogButtons = state.screen === "start"
+      ? [level1Button, level2Button]
+      : [continueLevel2Button, replayCompletedLevelButton, completionSelectionButton]
+        .filter((button) => !button.hidden);
+    const firstButton = dialogButtons[0];
+    const lastButton = dialogButtons[dialogButtons.length - 1];
+
+    if (event.shiftKey && document.activeElement === firstButton) {
+      event.preventDefault();
+      lastButton.focus();
+    } else if (!event.shiftKey && document.activeElement === lastButton) {
+      event.preventDefault();
+      firstButton.focus();
+    }
+  });
+
+  level1Button.addEventListener("click", () => {
     if (state.screen === "start") {
       startLevel1();
     }
   });
-  document.getElementById("level2Button").addEventListener("click", () => {
+  level2Button.addEventListener("click", () => {
     if (state.screen === "start") {
       startLevel2();
     }
