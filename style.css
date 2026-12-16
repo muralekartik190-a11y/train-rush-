@@ -417,7 +417,7 @@ body {
 .restart-level-button {
   position: absolute;
   top: 0.9rem;
-  right: 8.7rem;
+  right: 11rem;
   z-index: 1;
   padding: 0.55rem 0.85rem;
   font-size: 0.8rem;
@@ -547,14 +547,14 @@ kbd {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 720px) {
   .pause-game-button,
   .restart-level-button,
   .level-selection-toggle {
     top: 0.5rem;
     min-height: 40px;
     padding: 0.35rem 0.3rem;
-    font-size: 0.55rem;
+    font-size: 0.65rem;
     letter-spacing: 0;
   }
 
@@ -563,7 +563,7 @@ kbd {
   }
 
   .restart-level-button {
-    right: 7rem;
+    right: 7.3rem;
   }
 
   .level-selection-toggle {
