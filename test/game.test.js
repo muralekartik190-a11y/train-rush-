@@ -5,6 +5,12 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const gameSource = fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8");
+const htmlSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const elementIds = Array.from(htmlSource.matchAll(/\bid="([^"]+)"/g), (match) => match[1]);
+const referencedElementIds = Array.from(
+  gameSource.matchAll(/document\.getElementById\("([^"]+)"\)/g),
+  (match) => match[1]
+);
 
 class FakeElement {
   constructor(id, onFocus) {
@@ -73,6 +79,12 @@ const context = new Proxy(
   }
 );
 
+test("all statically referenced game elements exist in the HTML", () => {
+  const missingIds = Array.from(new Set(referencedElementIds))
+    .filter((id) => !elementIds.includes(id));
+  assert.deepEqual(missingIds, []);
+});
+
 function createGame() {
   const elements = new Map();
   const documentListeners = new Map();
@@ -81,16 +93,15 @@ function createGame() {
   let timestamp = 0;
   let focusedElementId;
 
+  for (const id of elementIds) {
+    elements.set(id, new FakeElement(id, (focusedElement) => {
+      focusedElementId = focusedElement.id;
+    }));
+  }
+
   const document = {
     getElementById(id) {
-      if (!elements.has(id)) {
-        const element = new FakeElement(id, (focusedElement) => {
-          focusedElementId = focusedElement.id;
-        });
-        element.isButton = id.toLowerCase().includes("button");
-        elements.set(id, element);
-      }
-      return elements.get(id);
+      return elements.get(id) || null;
     },
     addEventListener(type, listener) {
       documentListeners.set(type, listener);
