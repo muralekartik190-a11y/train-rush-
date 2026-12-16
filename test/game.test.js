@@ -369,3 +369,29 @@ test("shifting lanes avoids an obstacle outside the runner's lane depth", () => 
   assert.equal(game.elements.get("gameMenu").hidden, true);
   assert.equal(game.elements.get("inputValue").textContent, "LANE UP");
 });
+
+test("buffers a jump pressed just before landing", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.key("keydown", "Space", " ");
+  game.frame();
+  game.key("keyup", "Space", " ");
+  game.frame();
+
+  let playerY = canvasTranslations[canvasTranslations.length - 1][1];
+  for (let frame = 0; frame < 30 && playerY > 274; frame++) {
+    game.frame();
+    playerY = canvasTranslations[canvasTranslations.length - 1][1];
+  }
+  assert.ok(playerY > 270 && playerY < 274, "runner should be landing on the carriage roof");
+
+  game.key("keydown", "Space", " ");
+  game.frame();
+  game.frame();
+
+  assert.ok(
+    canvasTranslations[canvasTranslations.length - 1][1] < 450,
+    "buffered input should launch the runner after landing"
+  );
+});
