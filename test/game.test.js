@@ -64,6 +64,50 @@ class FakeElement {
   }
 }
 
+function createAudioParam() {
+  return {
+    value: 0,
+    setTargetAtTime(value) {
+      this.value = value;
+    },
+    setValueAtTime(value) {
+      this.value = value;
+    },
+    exponentialRampToValueAtTime(value) {
+      this.value = value;
+    },
+  };
+}
+
+class FakeAudioContext {
+  constructor() {
+    this.currentTime = 0;
+    this.destination = {};
+    this.state = "running";
+  }
+
+  createGain() {
+    return { gain: createAudioParam(), connect() {}, disconnect() {} };
+  }
+
+  createOscillator() {
+    return {
+      type: "sine",
+      frequency: createAudioParam(),
+      connect() {},
+      disconnect() {},
+      start() {},
+      stop() {
+        if (this.onended) this.onended();
+      },
+    };
+  }
+
+  createBiquadFilter() {
+    return { type: "lowpass", frequency: createAudioParam(), connect() {}, disconnect() {} };
+  }
+}
+
 const context = new Proxy(
   {},
   {
@@ -106,7 +150,23 @@ test("reports unavailable browser audio without breaking the game", () => {
   assert.equal(game.elements.get("touchControls").hidden, false);
 });
 
-function createGame({ reducedMotion = false } = {}) {
+test("mute control updates its pressed state and accessible label", () => {
+  const game = createGame({ audioAvailable: true });
+  game.elements.get("level1Button").dispatch("click");
+  const soundButton = game.elements.get("muteButton");
+
+  soundButton.dispatch("click");
+  assert.equal(soundButton.attributes["aria-pressed"], "true");
+  assert.equal(soundButton.attributes["aria-label"], "Unmute sound");
+  assert.equal(soundButton.textContent, "SOUND: OFF");
+
+  soundButton.dispatch("click");
+  assert.equal(soundButton.attributes["aria-pressed"], "false");
+  assert.equal(soundButton.attributes["aria-label"], "Mute sound");
+  assert.equal(soundButton.textContent, "SOUND: ON");
+});
+
+function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
   const elements = new Map();
   const documentListeners = new Map();
   const windowListeners = new Map();
@@ -134,7 +194,7 @@ function createGame({ reducedMotion = false } = {}) {
     },
   });
   const window = {
-    AudioContext: undefined,
+    AudioContext: audioAvailable ? FakeAudioContext : undefined,
     webkitAudioContext: undefined,
     matchMedia() {
       return { matches: reducedMotion };
