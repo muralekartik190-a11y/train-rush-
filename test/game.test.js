@@ -1,0 +1,178 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const gameSource = fs.readFileSync(path.join(__dirname, "..", "game.js"), "utf8");
+
+class FakeElement {
+  constructor(id) {
+    this.id = id;
+    this.hidden = false;
+    this.disabled = false;
+    this.textContent = "";
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = new Map();
+    this.classes = new Set();
+    this.classList = {
+      toggle: (name, force) => {
+        if (force) this.classes.add(name);
+        else this.classes.delete(name);
+      },
+    };
+  }
+
+  addEventListener(type, listener) {
+    const listeners = this.listeners.get(type) || [];
+    listeners.push(listener);
+    this.listeners.set(type, listeners);
+  }
+
+  dispatch(type, event = {}) {
+    for (const listener of this.listeners.get(type) || []) {
+      listener({ target: this, ...event });
+    }
+  }
+
+  closest(selector) {
+    return selector === "button" && this.isButton ? this : null;
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = value;
+  }
+
+  focus() {}
+
+  getContext() {
+    return context;
+  }
+}
+
+const context = new Proxy(
+  {},
+  {
+    get(target, property) {
+      if (property === "createLinearGradient" || property === "createRadialGradient") {
+        return () => ({ addColorStop() {} });
+      }
+      if (!(property in target)) {
+        target[property] = () => {};
+      }
+      return target[property];
+    },
+    set(target, property, value) {
+      target[property] = value;
+      return true;
+    },
+  }
+);
+
+function createGame() {
+  const elements = new Map();
+  const documentListeners = new Map();
+  const windowListeners = new Map();
+  let scheduledFrame;
+  let timestamp = 0;
+
+  const document = {
+    getElementById(id) {
+      if (!elements.has(id)) {
+        const element = new FakeElement(id);
+        element.isButton = id.toLowerCase().includes("button");
+        elements.set(id, element);
+      }
+      return elements.get(id);
+    },
+    addEventListener(type, listener) {
+      documentListeners.set(type, listener);
+    },
+  };
+  const window = {
+    AudioContext: undefined,
+    webkitAudioContext: undefined,
+    addEventListener(type, listener) {
+      windowListeners.set(type, listener);
+    },
+    requestAnimationFrame(callback) {
+      scheduledFrame = callback;
+    },
+  };
+
+  document.getElementById("gameCanvas").getContext = () => context;
+  vm.runInNewContext(gameSource, {
+    document,
+    window,
+    Element: FakeElement,
+    console: { error() {}, warn() {} },
+  });
+
+  return {
+    elements,
+    frame() {
+      const callback = scheduledFrame;
+      assert.equal(typeof callback, "function", "game loop should schedule the next frame");
+      scheduledFrame = undefined;
+      timestamp += 50;
+      callback(timestamp);
+    },
+    key(type, code, key = code) {
+      windowListeners.get(type)({
+        code,
+        key,
+        repeat: false,
+        target: document.getElementById("gameCanvas"),
+        preventDefault() {},
+      });
+    },
+  };
+}
+
+test("starts each level with its own HUD and target state", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  assert.equal(game.elements.get("gameMenu").hidden, true);
+  assert.equal(game.elements.get("timerValue").textContent, "00:45");
+
+  game.elements.get("levelSelectionToggle").dispatch("click");
+  game.elements.get("level2Button").dispatch("click");
+  assert.equal(game.elements.get("levelBadge").textContent, "LEVEL 2");
+  assert.equal(game.elements.get("timerValue").textContent, "01:15");
+  assert.equal(game.elements.get("targetHud").hidden, false);
+  assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
+});
+
+test("keyboard movement updates the controls HUD and score", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.key("keydown", "ArrowRight");
+  game.frame();
+  game.frame();
+
+  assert.equal(game.elements.get("inputValue").textContent, "RIGHT");
+  game.key("keyup", "ArrowRight");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
+
+  const progressingGame = createGame();
+  progressingGame.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    progressingGame.frame();
+  }
+  assert.notEqual(progressingGame.elements.get("scoreValue").textContent, "0000");
+  assert.equal(progressingGame.elements.get("timerValue").textContent, "00:44");
+});
+
+test("restarting restores the selected level's initial timer and score", () => {
+  const game = createGame();
+  game.elements.get("level2Button").dispatch("click");
+  game.frame();
+  game.frame();
+
+  game.key("keydown", "KeyR", "r");
+  assert.equal(game.elements.get("timerValue").textContent, "01:15");
+  assert.equal(game.elements.get("scoreValue").textContent, "0000");
+  assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
+});
