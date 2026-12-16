@@ -436,3 +436,20 @@ test("allows a brief jump grace period after leaving a carriage", () => {
     "jump grace period should launch the runner back up"
   );
 });
+
+test("does not allow a second jump before landing", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.key("keydown", "Space", " ");
+  game.frame();
+  game.key("keyup", "Space", " ");
+  game.frame();
+  game.key("keydown", "Space", " ");
+  game.frame();
+
+  assert.ok(
+    canvasTranslations[canvasTranslations.length - 1][1] > 330,
+    "a midair press should not restart the jump velocity"
+  );
+});
