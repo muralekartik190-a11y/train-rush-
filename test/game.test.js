@@ -284,6 +284,16 @@ test("keeps keyboard focus inside the visible menu dialog", () => {
   assert.equal(game.focusedElementId, "replayCompletedLevelButton");
 });
 
+test("Escape returns to the level menu and restores its focus", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.key("keydown", "Escape");
+
+  assert.equal(game.elements.get("levelSelectionScreen").hidden, false);
+  assert.equal(game.elements.get("touchControls").hidden, true);
+  assert.equal(game.focusedElementId, "level1Button");
+});
+
 test("touch movement controls stay active only while pressed", () => {
   const game = createGame();
   assert.equal(game.elements.get("touchControls").hidden, true);
