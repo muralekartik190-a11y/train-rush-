@@ -1,0 +1,31 @@
+# Train Chase
+
+Train Chase is a two-level keyboard game built with HTML, CSS, and Canvas. It
+has no runtime dependencies.
+
+## Run the game
+
+Open `index.html` in a modern browser. Choose Level 1 or Level 2 from the start
+screen. Level 2 is a longer course with moving hazards and two targets to
+collect before the finish.
+
+## Controls
+
+| Action | Keys |
+| --- | --- |
+| Move | Left/Right arrows or A/D |
+| Shift lanes | W/S or Down arrow |
+| Jump | Space or Up arrow |
+| Restart the current level | R |
+| Continue after Level 1 | Enter |
+| Return to the start screen | Escape |
+
+Use the **SOUND** button to mute or unmute audio.
+
+## Tests
+
+Run the built-in Node.js tests from the repository root:
+
+```sh
+node --test
+```
