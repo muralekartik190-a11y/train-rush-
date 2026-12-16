@@ -33,10 +33,15 @@
   const difficultyEl = document.getElementById("difficultyValue");
   const replayCompletedLevelButton = document.getElementById("replayCompletedLevelButton");
   const touchControlsEl = document.getElementById("touchControls");
+  const gameAnnouncementEl = document.getElementById("gameAnnouncement");
 
   if (!canvas || !ctx) {
     console.error("TRAIN CHASE: Unable to initialize #gameCanvas 2D context.");
     return;
+  }
+
+  function announceGameEvent(message) {
+    gameAnnouncementEl.textContent = message;
   }
 
   canvas.width = 1000;
@@ -689,6 +694,7 @@
     }
 
     state.screen = "playing";
+    announceGameEvent(`Level ${state.currentLevel} started.`);
     activateAudio();
     updateHUD();
     updateGameScreens();
@@ -880,6 +886,12 @@
       if (boxesOverlap(playerBox, targetBox)) {
         target.collected = true;
         state.score += CONFIG.targetScore;
+        const remainingTargets = state.targets.filter((item) => !item.collected).length;
+        announceGameEvent(
+          remainingTargets === 0
+            ? `Target ${target.id} collected. All targets collected; the finish is open.`
+            : `Target ${target.id} collected. ${remainingTargets} target${remainingTargets === 1 ? "" : "s"} remaining.`
+        );
         spawnEffectBurst(
           screenX,
           target.laneY - 42,
@@ -905,6 +917,11 @@
     state.player.vy = 0;
     state.train.deltaX = 0;
     state.screen = state.currentLevel === 1 ? "levelComplete" : "win";
+    announceGameEvent(
+      state.currentLevel === 1
+        ? "Level 1 complete. Continue to Level 2 or replay the level."
+        : "Level 2 complete. You won Train Chase."
+    );
     if (state.currentLevel === 2) {
       state.celebrationTime = 0;
       spawnEffectBurst(state.player.x, state.player.y - 48, "#facc15", 26);
@@ -933,6 +950,11 @@
     state.player.vy = 0;
     state.train.deltaX = 0;
     state.screen = "lose";
+    announceGameEvent(
+      obstacleLabel === "time"
+        ? `Time is up. Level ${state.currentLevel} failed.`
+        : `Collision with ${obstacleLabel}. Level ${state.currentLevel} failed.`
+    );
     updateGameScreens();
     updateHUD();
   }

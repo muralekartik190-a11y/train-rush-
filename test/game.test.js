@@ -172,6 +172,7 @@ test("starts each level with its own HUD and target state", () => {
   assert.equal(game.focusedElementId, "gameCanvas");
   assert.equal(game.elements.get("touchControls").hidden, false);
   assert.equal(game.elements.get("timerValue").textContent, "00:45");
+  assert.equal(game.elements.get("gameAnnouncement").textContent, "Level 1 started.");
 
   game.elements.get("levelSelectionToggle").dispatch("click");
   game.elements.get("level2Button").dispatch("click");
@@ -179,6 +180,7 @@ test("starts each level with its own HUD and target state", () => {
   assert.equal(game.elements.get("timerValue").textContent, "01:15");
   assert.equal(game.elements.get("targetHud").hidden, false);
   assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
+  assert.equal(game.elements.get("gameAnnouncement").textContent, "Level 2 started.");
 });
 
 test("keyboard movement updates the controls HUD and score", () => {
@@ -223,6 +225,10 @@ test("moves focus into the result dialog after a collision", () => {
 
   assert.equal(game.elements.get("completionTitle").textContent, "GAME OVER");
   assert.equal(game.focusedElementId, "replayCompletedLevelButton");
+  assert.equal(
+    game.elements.get("gameAnnouncement").textContent,
+    "Collision with wooden crate. Level 1 failed."
+  );
 
   game.elements.get("completionSelectionButton").dispatch("click");
   assert.equal(game.focusedElementId, "level1Button");
