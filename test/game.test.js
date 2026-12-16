@@ -12,6 +12,7 @@ const referencedElementIds = Array.from(
   (match) => match[1]
 );
 const canvasRotations = [];
+const canvasTranslations = [];
 
 class FakeElement {
   constructor(id, onFocus) {
@@ -69,6 +70,9 @@ const context = new Proxy(
     get(target, property) {
       if (property === "rotate") {
         return (angle) => canvasRotations.push(angle);
+      }
+      if (property === "translate") {
+        return (x, y) => canvasTranslations.push([x, y]);
       }
       if (property === "createLinearGradient" || property === "createRadialGradient") {
         return () => ({ addColorStop() {} });
@@ -307,4 +311,37 @@ test("reduced-motion preference freezes decorative train rotation", () => {
   standardMotionGame.frame();
 
   assert.equal(canvasRotations.some((angle) => angle > 0.07), true);
+});
+
+test("jump and lane controls change the runner's vertical position", () => {
+  const jumpingGame = createGame();
+  jumpingGame.elements.get("level1Button").dispatch("click");
+  jumpingGame.frame();
+  jumpingGame.key("keydown", "Space", " ");
+  jumpingGame.frame();
+  assert.ok(canvasTranslations[canvasTranslations.length - 1][1] < 464);
+
+  const laneGame = createGame();
+  laneGame.elements.get("level1Button").dispatch("click");
+  laneGame.frame();
+  laneGame.key("keydown", "KeyW", "w");
+  laneGame.frame();
+  assert.ok(canvasTranslations[canvasTranslations.length - 1][1] < 464);
+});
+
+test("jumping over the first crate avoids a collision", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  for (let frame = 0; frame < 15; frame++) {
+    game.frame();
+  }
+  game.key("keydown", "Space", " ");
+  game.frame();
+  for (let frame = 0; frame < 15; frame++) {
+    game.frame();
+  }
+
+  assert.equal(game.elements.get("gameMenu").hidden, true);
+  assert.equal(game.elements.get("inputValue").textContent, "JUMP");
 });
