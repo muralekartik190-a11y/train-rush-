@@ -261,6 +261,19 @@ test("starts each level with its own HUD and target state", () => {
   assert.equal(game.elements.get("gameAnnouncement").textContent, "Level 2 started.");
 });
 
+test("exposes changing course progress to assistive technology", () => {
+  const game = createGame();
+  const progress = game.elements.get("courseProgress");
+  assert.equal(progress.attributes["aria-valuenow"], "0");
+
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    game.frame();
+  }
+  assert.ok(Number(progress.attributes["aria-valuenow"]) > 0);
+  assert.match(progress.textContent, /^\d+%$/);
+});
+
 test("keyboard movement updates the controls HUD and score", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");

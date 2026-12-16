@@ -35,6 +35,7 @@
   const target2StatusEl = document.getElementById("target2Status");
   const targetMessageEl = document.getElementById("targetMessage");
   const difficultyEl = document.getElementById("difficultyValue");
+  const courseProgressEl = document.getElementById("courseProgress");
   const replayCompletedLevelButton = document.getElementById("replayCompletedLevelButton");
   const touchControlsEl = document.getElementById("touchControls");
   const gameAnnouncementEl = document.getElementById("gameAnnouncement");
@@ -599,6 +600,7 @@
     lastDisplayedScore: "",
     lastDisplayedTimer: "",
     lastDisplayedInput: "",
+    lastDisplayedProgress: -1,
     currentLevel: 1,
     screen: "start",
     effects: [],
@@ -675,6 +677,7 @@
     state.lastDisplayedScore = "";
     state.lastDisplayedTimer = "";
     state.lastDisplayedInput = "";
+    state.lastDisplayedProgress = -1;
     state.obstacles = level2 ? createLevel2Obstacles() : createLevel1Obstacles();
     state.targets = level2 ? createLevel2Targets() : [];
     state.movingHazards = level2 ? createLevel2MovingHazards() : [];
@@ -1528,6 +1531,13 @@
   }
 
   function updateHUD() {
+    const progressPercent = Math.floor(getDifficultyProgress() * 100);
+    if (progressPercent !== state.lastDisplayedProgress) {
+      courseProgressEl.setAttribute("aria-valuenow", String(progressPercent));
+      courseProgressEl.textContent = `${progressPercent}%`;
+      state.lastDisplayedProgress = progressPercent;
+    }
+
     if (levelBadgeEl) {
       levelBadgeEl.textContent = `LEVEL ${state.currentLevel}`;
       levelBadgeEl.dataset.level = String(state.currentLevel);
