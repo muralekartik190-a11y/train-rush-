@@ -356,3 +356,16 @@ test("jumping over the first crate avoids a collision", () => {
   assert.equal(game.elements.get("gameMenu").hidden, true);
   assert.equal(game.elements.get("inputValue").textContent, "JUMP");
 });
+
+test("shifting lanes avoids an obstacle outside the runner's lane depth", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.key("keydown", "KeyW", "w");
+  for (let frame = 0; frame < 32; frame++) {
+    game.frame();
+  }
+
+  assert.equal(game.elements.get("gameMenu").hidden, true);
+  assert.equal(game.elements.get("inputValue").textContent, "LANE UP");
+});
