@@ -90,6 +90,7 @@
     playerDecel: 2800,
     playerFootHalfWidth: 7,
     jumpBufferDuration: 0.12,
+    obstacleWarningDistance: 280,
     level1StartWorldX: 110,
     level1FinishWorldX: 4200,
     level1IntroDuration: 3.0,
@@ -641,6 +642,7 @@
     },
 
     obstacles: createLevel1Obstacles(),
+    warnedObstacles: new WeakSet(),
     targets: [],
     movingHazards: [],
 
@@ -689,6 +691,7 @@
         state.targets
       )
     );
+    state.warnedObstacles = new WeakSet();
 
     state.level.title = level2 ? "LEVEL 2" : "LEVEL 1: STATION EXPRESS";
     state.level.startWorldX = level2 ? CONFIG.level2StartWorldX : CONFIG.level1StartWorldX;
@@ -939,6 +942,28 @@
     }
   }
 
+  function announceUpcomingObstacle() {
+    const player = state.player;
+    const nextObstacle = state.obstacles.concat(state.movingHazards)
+      .map((obstacle) => ({
+        obstacle,
+        screenX: obstacle.worldX - state.worldOffset,
+      }))
+      .filter(({ obstacle, screenX }) =>
+        screenX + obstacle.width >= player.x &&
+        screenX <= player.x + CONFIG.obstacleWarningDistance &&
+        Math.abs(player.groundY - obstacle.laneY) <= obstacle.laneHalfDepth
+      )
+      .sort((a, b) => a.screenX - b.screenX)[0];
+
+    if (nextObstacle && !state.warnedObstacles.has(nextObstacle.obstacle)) {
+      state.warnedObstacles.add(nextObstacle.obstacle);
+      announceGameEvent(
+        `Obstacle ahead: ${nextObstacle.obstacle.label}. Jump or shift lanes.`
+      );
+    }
+  }
+
   function checkTargetCollections() {
     if (state.currentLevel !== 2) {
       return;
@@ -1082,6 +1107,7 @@
 
     updateTrain(dt, worldSpeed);
     updateMovingHazards();
+    announceUpcomingObstacle();
     updatePlayer(dt);
     checkTargetCollections();
     checkObstacleCollisions();

@@ -274,6 +274,21 @@ test("exposes changing course progress to assistive technology", () => {
   assert.match(progress.textContent, /^\d+%$/);
 });
 
+test("announces an approaching obstacle before the collision zone", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  for (let frame = 0; frame < 12; frame++) {
+    game.frame();
+  }
+
+  assert.equal(
+    game.elements.get("gameAnnouncement").textContent,
+    "Obstacle ahead: wooden crate. Jump or shift lanes."
+  );
+  assert.equal(game.elements.get("gameMenu").hidden, true);
+});
+
 test("keyboard movement updates the controls HUD and score", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
