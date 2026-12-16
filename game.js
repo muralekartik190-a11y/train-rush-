@@ -552,6 +552,9 @@
   muteButton.addEventListener("click", toggleMute);
   window.addEventListener("blur", () => {
     clearPressedKeys();
+    if (state.screen === "playing") {
+      pauseCurrentGame();
+    }
   });
 
   const touchControls = [

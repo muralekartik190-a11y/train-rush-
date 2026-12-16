@@ -236,6 +236,9 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
         preventDefault() {},
       });
     },
+    blur() {
+      windowListeners.get("blur")();
+    },
   };
 }
 
@@ -381,6 +384,24 @@ test("pause freezes the HUD and resume returns focus to gameplay", () => {
   assert.equal(game.elements.get("pauseGameButton").hidden, false);
   assert.equal(game.focusedElementId, "gameCanvas");
   assert.equal(game.elements.get("gameAnnouncement").textContent, "Game resumed.");
+});
+
+test("window blur pauses gameplay and stops the timer", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    game.frame();
+  }
+  const score = game.elements.get("scoreValue").textContent;
+  const timer = game.elements.get("timerValue").textContent;
+
+  game.blur();
+  assert.equal(game.elements.get("pauseScreen").hidden, false);
+  for (let frame = 0; frame < 20; frame++) {
+    game.frame();
+  }
+  assert.equal(game.elements.get("scoreValue").textContent, score);
+  assert.equal(game.elements.get("timerValue").textContent, timer);
 });
 
 test("touch movement controls stay active only while pressed", () => {
