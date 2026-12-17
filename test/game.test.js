@@ -505,6 +505,19 @@ test("Escape returns to the level menu and restores its focus", () => {
   assert.equal(game.focusedElementId, "level1Button");
 });
 
+test("return-to-start button hides Level 2 controls and restores menu focus", () => {
+  const game = createGame();
+  game.elements.get("level2Button").dispatch("click");
+  assert.equal(game.elements.get("targetHud").hidden, false);
+
+  game.elements.get("levelSelectionToggle").dispatch("click");
+
+  assert.equal(game.elements.get("levelSelectionScreen").hidden, false);
+  assert.equal(game.elements.get("targetHud").hidden, true);
+  assert.equal(game.elements.get("touchControls").hidden, true);
+  assert.equal(game.focusedElementId, "level1Button");
+});
+
 test("Escape returns to the start screen from the pause dialog", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
