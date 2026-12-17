@@ -509,6 +509,23 @@ test("touch movement controls stay active only while pressed", () => {
   assert.equal(game.elements.get("inputValue").textContent, "READY");
 });
 
+test("pointer cancellation releases active touch movement", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  const moveLeft = game.elements.get("touchMoveLeftButton");
+
+  moveLeft.dispatch("pointerdown", {
+    pointerId: 1,
+    preventDefault() {},
+  });
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "LEFT");
+
+  moveLeft.dispatch("pointercancel");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
+});
+
 test("reduced-motion preference freezes decorative train rotation", () => {
   const game = createGame({ reducedMotion: true });
   game.elements.get("level1Button").dispatch("click");
