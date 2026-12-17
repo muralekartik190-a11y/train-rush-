@@ -421,6 +421,24 @@ test("moves focus into the result dialog after a collision", () => {
   assert.equal(game.focusedElementId, "level1Button");
 });
 
+test("collision result keeps the final score and timer stable", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 50; frame++) {
+    game.frame();
+  }
+  const finalScore = game.elements.get("scoreValue").textContent;
+  const finalTime = game.elements.get("timerValue").textContent;
+
+  for (let frame = 0; frame < 20; frame++) {
+    game.frame();
+  }
+
+  assert.equal(game.elements.get("scoreValue").textContent, finalScore);
+  assert.equal(game.elements.get("timerValue").textContent, finalTime);
+  assert.equal(game.elements.get("completionTitle").textContent, "GAME OVER");
+});
+
 test("keeps keyboard focus inside the visible menu dialog", () => {
   const game = createGame();
   const menu = game.elements.get("gameMenu");
