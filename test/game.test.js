@@ -468,6 +468,19 @@ test("pause freezes the HUD and resume returns focus to gameplay", () => {
   assert.equal(game.elements.get("gameAnnouncement").textContent, "Game resumed.");
 });
 
+test("pause and resume buttons control gameplay and restore canvas focus", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+
+  game.elements.get("pauseGameButton").dispatch("click");
+  assert.equal(game.elements.get("pauseScreen").hidden, false);
+  assert.equal(game.focusedElementId, "resumeGameButton");
+
+  game.elements.get("resumeGameButton").dispatch("click");
+  assert.equal(game.elements.get("pauseScreen").hidden, true);
+  assert.equal(game.focusedElementId, "gameCanvas");
+});
+
 test("window blur pauses gameplay and stops the timer", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
