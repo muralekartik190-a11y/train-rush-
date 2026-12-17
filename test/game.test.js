@@ -190,7 +190,11 @@ test("starting a level preserves the selected mute preference", () => {
   assert.equal(soundButton.attributes["aria-label"], "Unmute sound");
 });
 
-function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
+function createGame({
+  reducedMotion = false,
+  audioAvailable = false,
+  legacyMotionEvents = false,
+} = {}) {
   const elements = new Map();
   const documentListeners = new Map();
   const windowListeners = new Map();
@@ -223,12 +227,17 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
     AudioContext: audioAvailable ? FakeAudioContext : undefined,
     webkitAudioContext: undefined,
     matchMedia() {
-      return {
-        matches: reducedMotion,
-        addEventListener(type, listener) {
+      const mediaQuery = { matches: reducedMotion };
+      if (legacyMotionEvents) {
+        mediaQuery.addListener = (listener) => {
+          motionChangeListener = listener;
+        };
+      } else {
+        mediaQuery.addEventListener = (type, listener) => {
           if (type === "change") motionChangeListener = listener;
-        },
-      };
+        };
+      }
+      return mediaQuery;
     },
     addEventListener(type, listener) {
       windowListeners.set(type, listener);
@@ -713,6 +722,17 @@ test("updates gameplay motion when the system preference changes", () => {
   canvasRotations.length = 0;
   game.frame();
   assert.equal(canvasRotations.some((angle) => angle > 0.07), true);
+});
+
+test("supports legacy motion preference change listeners", () => {
+  const game = createGame({ legacyMotionEvents: true });
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.setReducedMotion(true);
+  canvasRotations.length = 0;
+  game.frame();
+
+  assert.equal(canvasRotations.some((angle) => angle > 0.07), false);
 });
 
 test("jump and lane controls change the runner's vertical position", () => {
