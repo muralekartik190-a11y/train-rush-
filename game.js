@@ -558,6 +558,12 @@
       pauseCurrentGame();
     }
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state.screen === "playing") {
+      clearPressedKeys();
+      pauseCurrentGame();
+    }
+  });
 
   const touchControls = [
     ["touchMoveLeftButton", "ArrowLeft"],

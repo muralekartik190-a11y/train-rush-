@@ -181,6 +181,7 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
   }
 
   const document = {
+    hidden: false,
     getElementById(id) {
       return elements.get(id) || null;
     },
@@ -238,6 +239,10 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
     },
     blur() {
       windowListeners.get("blur")();
+    },
+    visibilityChange(hidden) {
+      document.hidden = hidden;
+      documentListeners.get("visibilitychange")();
     },
   };
 }
@@ -437,6 +442,24 @@ test("window blur pauses gameplay and stops the timer", () => {
   const timer = game.elements.get("timerValue").textContent;
 
   game.blur();
+  assert.equal(game.elements.get("pauseScreen").hidden, false);
+  for (let frame = 0; frame < 20; frame++) {
+    game.frame();
+  }
+  assert.equal(game.elements.get("scoreValue").textContent, score);
+  assert.equal(game.elements.get("timerValue").textContent, timer);
+});
+
+test("hiding the document pauses gameplay and stops the timer", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    game.frame();
+  }
+  const score = game.elements.get("scoreValue").textContent;
+  const timer = game.elements.get("timerValue").textContent;
+
+  game.visibilityChange(true);
   assert.equal(game.elements.get("pauseScreen").hidden, false);
   for (let frame = 0; frame < 20; frame++) {
     game.frame();
