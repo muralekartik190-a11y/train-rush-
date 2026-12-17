@@ -19,7 +19,7 @@ collect before the finish.
 | Restart the current level | R |
 | Pause or resume | P |
 | Continue after Level 1 | Enter |
-| Return to the start screen | Escape |
+| Return to the start screen | Escape (also works from the pause dialog) |
 
 Touch-enabled devices also show on-screen controls while a level is active.
 

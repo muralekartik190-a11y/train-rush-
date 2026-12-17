@@ -522,6 +522,16 @@
       event.preventDefault();
       return;
     }
+    if (
+      trackedKey === "Escape" &&
+      isPressed &&
+      !event.repeat &&
+      state.screen === "paused"
+    ) {
+      showStartScreen();
+      event.preventDefault();
+      return;
+    }
 
     if (event.target instanceof Element && event.target.closest("button")) {
       if (isPressed) {

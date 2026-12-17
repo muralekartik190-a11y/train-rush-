@@ -454,6 +454,18 @@ test("Escape returns to the level menu and restores its focus", () => {
   assert.equal(game.focusedElementId, "level1Button");
 });
 
+test("Escape returns to the start screen from the pause dialog", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.key("keydown", "KeyP", "p");
+
+  game.key("keydown", "Escape", "Escape", "resumeGameButton");
+
+  assert.equal(game.elements.get("pauseScreen").hidden, true);
+  assert.equal(game.elements.get("levelSelectionScreen").hidden, false);
+  assert.equal(game.focusedElementId, "level1Button");
+});
+
 test("pause freezes the HUD and resume returns focus to gameplay", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
