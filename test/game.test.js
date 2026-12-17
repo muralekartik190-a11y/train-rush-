@@ -178,6 +178,18 @@ test("mute control updates its pressed state and accessible label", () => {
   assert.equal(soundButton.textContent, "SOUND: ON");
 });
 
+test("starting a level preserves the selected mute preference", () => {
+  const game = createGame({ audioAvailable: true });
+  const soundButton = game.elements.get("muteButton");
+  soundButton.dispatch("click");
+
+  game.elements.get("level1Button").dispatch("click");
+
+  assert.equal(soundButton.textContent, "SOUND: OFF");
+  assert.equal(soundButton.attributes["aria-pressed"], "true");
+  assert.equal(soundButton.attributes["aria-label"], "Unmute sound");
+});
+
 function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
   const elements = new Map();
   const documentListeners = new Map();
