@@ -634,6 +634,23 @@ test("pointer cancellation releases active touch movement", () => {
   assert.equal(game.elements.get("inputValue").textContent, "READY");
 });
 
+test("lost pointer capture releases active touch movement", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  const moveRight = game.elements.get("touchMoveRightButton");
+
+  moveRight.dispatch("pointerdown", {
+    pointerId: 2,
+    preventDefault() {},
+  });
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "RIGHT");
+
+  moveRight.dispatch("lostpointercapture");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
+});
+
 test("keyboard activation of touch jump control starts a jump", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
