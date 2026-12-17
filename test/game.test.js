@@ -460,6 +460,22 @@ test("collision result keeps the final score and timer stable", () => {
   assert.equal(game.elements.get("completionTitle").textContent, "GAME OVER");
 });
 
+test("replay button restarts a failed level and returns focus to gameplay", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 50; frame++) {
+    game.frame();
+  }
+
+  game.elements.get("replayCompletedLevelButton").dispatch("click");
+
+  assert.equal(game.elements.get("gameMenu").hidden, true);
+  assert.equal(game.elements.get("timerValue").textContent, "00:45");
+  assert.equal(game.elements.get("scoreValue").textContent, "0000");
+  assert.equal(game.focusedElementId, "gameCanvas");
+  assert.equal(game.elements.get("gameAnnouncement").textContent, "Level 1 started.");
+});
+
 test("keeps keyboard focus inside the visible menu dialog", () => {
   const game = createGame();
   const menu = game.elements.get("gameMenu");
