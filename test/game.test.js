@@ -288,6 +288,20 @@ test("exposes changing course progress to assistive technology", () => {
   assert.match(progress.textContent, /^\d+%$/);
 });
 
+test("restarting a level resets accessible course progress", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  for (let frame = 0; frame < 22; frame++) {
+    game.frame();
+  }
+  assert.ok(Number(game.elements.get("courseProgress").attributes["aria-valuenow"]) > 0);
+
+  game.elements.get("restartLevelButton").dispatch("click");
+
+  assert.equal(game.elements.get("courseProgress").attributes["aria-valuenow"], "0");
+  assert.equal(game.elements.get("courseProgress").textContent, "0%");
+});
+
 test("announces an approaching obstacle before the collision zone", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
