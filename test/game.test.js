@@ -151,6 +151,13 @@ test("HTML IDs are unique and ARIA relationships resolve", () => {
   assert.deepEqual(missingAriaIds, []);
 });
 
+test("game canvas is keyboard-focusable and has an accessible name", () => {
+  const canvasMarkup = htmlSource.match(/<canvas\b[^>]*\bid="gameCanvas"[^>]*>/);
+  assert.ok(canvasMarkup, "game canvas should be present");
+  assert.match(canvasMarkup[0], /\btabindex="0"/);
+  assert.match(canvasMarkup[0], /\baria-label="[^"]+"/);
+});
+
 test("reports unavailable browser audio without breaking the game", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
