@@ -526,6 +526,20 @@ test("pointer cancellation releases active touch movement", () => {
   assert.equal(game.elements.get("inputValue").textContent, "READY");
 });
 
+test("keyboard activation of touch jump control starts a jump", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+
+  game.elements.get("touchJumpButton").dispatch("click", { detail: 0 });
+  game.frame();
+
+  assert.ok(
+    canvasTranslations[canvasTranslations.length - 1][1] < 464,
+    "keyboard activation should trigger the touch jump action"
+  );
+});
+
 test("reduced-motion preference freezes decorative train rotation", () => {
   const game = createGame({ reducedMotion: true });
   game.elements.get("level1Button").dispatch("click");
