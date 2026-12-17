@@ -363,6 +363,20 @@ test("restarting restores the selected level's initial timer and score", () => {
   assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
 });
 
+test("restart button resets the active level and restores gameplay focus", () => {
+  const game = createGame();
+  game.elements.get("level2Button").dispatch("click");
+  game.frame();
+
+  game.elements.get("restartLevelButton").dispatch("click");
+
+  assert.equal(game.elements.get("timerValue").textContent, "01:15");
+  assert.equal(game.elements.get("scoreValue").textContent, "0000");
+  assert.equal(game.elements.get("target1Status").textContent, "INCOMPLETE");
+  assert.equal(game.focusedElementId, "gameCanvas");
+  assert.equal(game.elements.get("gameAnnouncement").textContent, "Level 2 started.");
+});
+
 test("moves focus into the result dialog after a collision", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
