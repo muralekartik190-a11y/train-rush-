@@ -338,6 +338,19 @@ test("releases held keyboard movement when keyup happens over a button", () => {
   assert.equal(game.elements.get("pauseScreen").hidden, true);
 });
 
+test("resolves keyboard keys when the browser omits event.code", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+
+  game.key("keydown", "", "a");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "LEFT");
+
+  game.key("keyup", "", "a");
+  game.frame();
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
+});
+
 test("restarting restores the selected level's initial timer and score", () => {
   const game = createGame();
   game.elements.get("level2Button").dispatch("click");
