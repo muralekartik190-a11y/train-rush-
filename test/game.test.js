@@ -139,6 +139,18 @@ test("all statically referenced game elements exist in the HTML", () => {
   assert.deepEqual(missingIds, []);
 });
 
+test("HTML IDs are unique and ARIA relationships resolve", () => {
+  const duplicateIds = elementIds.filter((id, index) => elementIds.indexOf(id) !== index);
+  const ariaReferences = Array.from(
+    htmlSource.matchAll(/\baria-(?:labelledby|describedby)="([^"]+)"/g),
+    (match) => match[1].split(/\s+/)
+  ).flat();
+  const missingAriaIds = ariaReferences.filter((id) => !elementIds.includes(id));
+
+  assert.deepEqual(duplicateIds, []);
+  assert.deepEqual(missingAriaIds, []);
+});
+
 test("reports unavailable browser audio without breaking the game", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
