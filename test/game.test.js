@@ -551,6 +551,18 @@ test("pause and resume buttons control gameplay and restore canvas focus", () =>
   assert.equal(game.focusedElementId, "gameCanvas");
 });
 
+test("pause return button restores the level-selection dialog", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.elements.get("pauseGameButton").dispatch("click");
+
+  game.elements.get("pauseReturnButton").dispatch("click");
+
+  assert.equal(game.elements.get("pauseScreen").hidden, true);
+  assert.equal(game.elements.get("levelSelectionScreen").hidden, false);
+  assert.equal(game.focusedElementId, "level1Button");
+});
+
 test("window blur pauses gameplay and stops the timer", () => {
   const game = createGame();
   game.elements.get("level1Button").dispatch("click");
