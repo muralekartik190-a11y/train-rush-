@@ -51,9 +51,20 @@
 
   canvas.width = 1000;
   canvas.height = 600;
-  const prefersReducedMotion =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionPreference = typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+  let prefersReducedMotion = motionPreference ? motionPreference.matches : false;
+  if (motionPreference) {
+    const updateMotionPreference = (event) => {
+      prefersReducedMotion = event.matches;
+    };
+    if (typeof motionPreference.addEventListener === "function") {
+      motionPreference.addEventListener("change", updateMotionPreference);
+    } else if (typeof motionPreference.addListener === "function") {
+      motionPreference.addListener(updateMotionPreference);
+    }
+  }
 
   function focusCanvas() {
     try {

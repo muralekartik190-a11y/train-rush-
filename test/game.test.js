@@ -173,6 +173,7 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
   let scheduledFrame;
   let timestamp = 0;
   let focusedElementId;
+  let motionChangeListener;
 
   for (const id of elementIds) {
     elements.set(id, new FakeElement(id, (focusedElement) => {
@@ -198,7 +199,12 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
     AudioContext: audioAvailable ? FakeAudioContext : undefined,
     webkitAudioContext: undefined,
     matchMedia() {
-      return { matches: reducedMotion };
+      return {
+        matches: reducedMotion,
+        addEventListener(type, listener) {
+          if (type === "change") motionChangeListener = listener;
+        },
+      };
     },
     addEventListener(type, listener) {
       windowListeners.set(type, listener);
@@ -243,6 +249,9 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
     visibilityChange(hidden) {
       document.hidden = hidden;
       documentListeners.get("visibilitychange")();
+    },
+    setReducedMotion(matches) {
+      motionChangeListener({ matches });
     },
   };
 }
@@ -519,6 +528,22 @@ test("reduced-motion preference freezes decorative train rotation", () => {
   canvasRotations.length = 0;
   standardMotionGame.frame();
 
+  assert.equal(canvasRotations.some((angle) => angle > 0.07), true);
+});
+
+test("updates gameplay motion when the system preference changes", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.frame();
+  game.setReducedMotion(true);
+  canvasRotations.length = 0;
+  game.frame();
+
+  assert.equal(canvasRotations.some((angle) => angle > 0.07), false);
+
+  game.setReducedMotion(false);
+  canvasRotations.length = 0;
+  game.frame();
   assert.equal(canvasRotations.some((angle) => angle > 0.07), true);
 });
 
