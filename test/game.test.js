@@ -228,12 +228,12 @@ function createGame({ reducedMotion = false, audioAvailable = false } = {}) {
       timestamp += 50;
       callback(timestamp);
     },
-    key(type, code, key = code) {
+    key(type, code, key = code, targetId = "gameCanvas") {
       windowListeners.get(type)({
         code,
         key,
         repeat: false,
-        target: document.getElementById("gameCanvas"),
+        target: document.getElementById(targetId),
         preventDefault() {},
       });
     },
@@ -313,6 +313,20 @@ test("keyboard movement updates the controls HUD and score", () => {
   }
   assert.notEqual(progressingGame.elements.get("scoreValue").textContent, "0000");
   assert.equal(progressingGame.elements.get("timerValue").textContent, "00:44");
+});
+
+test("releases held keyboard movement when keyup happens over a button", () => {
+  const game = createGame();
+  game.elements.get("level1Button").dispatch("click");
+  game.elements.get("muteButton").isButton = true;
+
+  game.key("keydown", "ArrowRight");
+  game.key("keyup", "ArrowRight", "ArrowRight", "muteButton");
+  game.frame();
+
+  assert.equal(game.elements.get("inputValue").textContent, "READY");
+  game.key("keydown", "KeyP", "p", "muteButton");
+  assert.equal(game.elements.get("pauseScreen").hidden, true);
 });
 
 test("restarting restores the selected level's initial timer and score", () => {
