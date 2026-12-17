@@ -511,13 +511,6 @@
 
   function handleKeyChange(event, isPressed) {
     const trackedKey = resolveTrackedKey(event);
-    if (event.target instanceof Element && event.target.closest("button")) {
-      if (isPressed) {
-        activateAudio();
-        return;
-      }
-    }
-
     if (trackedKey === "KeyP") {
       if (isPressed && !event.repeat) {
         if (state.screen === "playing") {
@@ -528,6 +521,13 @@
       }
       event.preventDefault();
       return;
+    }
+
+    if (event.target instanceof Element && event.target.closest("button")) {
+      if (isPressed) {
+        activateAudio();
+        return;
+      }
     }
 
     if (!trackedKey) {

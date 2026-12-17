@@ -349,7 +349,7 @@ test("releases held keyboard movement when keyup happens over a button", () => {
 
   assert.equal(game.elements.get("inputValue").textContent, "READY");
   game.key("keydown", "KeyP", "p", "muteButton");
-  assert.equal(game.elements.get("pauseScreen").hidden, true);
+  assert.equal(game.elements.get("pauseScreen").hidden, false);
 });
 
 test("resolves keyboard keys when the browser omits event.code", () => {
